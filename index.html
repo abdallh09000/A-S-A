@@ -2,208 +2,260 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ASA Design</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* ===== Supabase setup (run once in SQL Editor) =====
+/* ===== Supabase setup: run once in SQL Editor =====
 create table works(id bigint generated always as identity primary key, title_ar text, title_en text, category text, details_ar text, details_en text, images text[] default '{}', created_at timestamptz default now());
-alter table works enable row level security;
-create policy "read" on works for select using (true);
-create policy "admin write" on works for all to authenticated using (true) with check (true);
+create table settings(id int primary key, site_name text, whatsapp text, about_ar text, about_en text);
+insert into settings values(1,'ASA Design','20XXXXXXXXXX','','');
+alter table works enable row level security; alter table settings enable row level security;
+create policy "r1" on works for select using(true);
+create policy "w1" on works for all to authenticated using(true) with check(true);
+create policy "r2" on settings for select using(true);
+create policy "w2" on settings for all to authenticated using(true) with check(true);
 -- Storage: create a PUBLIC bucket named "works", then:
-create policy "admin upload" on storage.objects for all to authenticated using (bucket_id='works') with check (bucket_id='works');
-===================================================== */
-:root{--bg:#0b0b0b;--card:#151515;--gold:#c9a24b;--gold2:#f0d58a;--tx:#eee;--mu:#9a9a9a}
-*{box-sizing:border-box;margin:0;padding:0}
+create policy "w3" on storage.objects for all to authenticated using(bucket_id='works') with check(bucket_id='works');
+create policy "r3" on storage.objects for select using(bucket_id='works');
+==================================================== */
+:root{--bg:#0b0b0b;--dark:#000;--card:#151515;--gold:#c9a24b;--gold2:#f0d58a;--tx:#eee;--mu:#9a9a9a;--bd:#2a2a2a}
+*{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{font-family:Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--tx);line-height:1.7}
-a{color:inherit;text-decoration:none}
-.g{background:linear-gradient(135deg,var(--gold),var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-header{position:sticky;top:0;z-index:20;background:#0b0b0bee;border-bottom:1px solid #2a2a2a;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 5%}
-.logo{font-size:1.5rem;font-weight:800;letter-spacing:1px}
-nav{display:flex;gap:18px;flex-wrap:wrap}
-nav a{color:var(--mu);font-size:.95rem}nav a:hover{color:var(--gold)}
-.btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;border:0;padding:9px 20px;border-radius:30px;font:600 .95rem Cairo,sans-serif;cursor:pointer;display:inline-block}
-.btn.o{background:none;color:var(--gold);border:1px solid var(--gold)}
-.lang{display:flex;gap:6px}.lang .btn{padding:5px 14px}
-.lang .on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111}
-.hero{min-height:75vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 6%;background:radial-gradient(circle at 50% 30%,#2a2210,var(--bg) 70%)}
-.hero h1{font-size:clamp(2.2rem,7vw,4.2rem);font-weight:800;margin-bottom:12px}
-.hero p{color:var(--mu);max-width:600px;margin-bottom:26px}
-section{padding:60px 6%}
-h2{text-align:center;font-size:2rem;margin-bottom:8px}
-.sub{text-align:center;color:var(--mu);margin-bottom:32px}
-.bar{width:60px;height:3px;background:var(--gold);margin:0 auto 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
-.card{background:var(--card);border:1px solid #2a2a2a;border-radius:14px;overflow:hidden;transition:.25s}
-.card:hover{border-color:var(--gold);transform:translateY(-4px)}
-.sv{padding:26px;text-align:center}.sv span{font-size:2.2rem;display:block;margin-bottom:6px}
-.sv h3{color:var(--gold)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:26px}
-.card img{width:100%;height:200px;object-fit:cover;display:block;cursor:pointer}
-.card div.b{padding:14px}.card h4{color:var(--gold)}.card p{color:var(--mu);font-size:.9rem}
-.empty{text-align:center;color:var(--mu);grid-column:1/-1}
-.about{max-width:760px;margin:auto;text-align:center;color:#ccc}
-footer{text-align:center;color:var(--mu);padding:24px;border-top:1px solid #2a2a2a;font-size:.9rem}
-.modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
-.modal.on{display:flex}
-.box{background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:24px;width:100%;max-width:520px;max-height:90vh;overflow:auto;position:relative}
-.x{position:absolute;top:10px;inset-inline-end:14px;background:none;border:0;color:var(--gold);font-size:1.4rem;cursor:pointer}
-input,select,textarea{width:100%;background:#0b0b0b;border:1px solid #333;color:var(--tx);padding:9px;border-radius:8px;margin:4px 0 10px;font:inherit}
-label{color:var(--gold);font-size:.9rem}
-.lb img{max-width:100%;max-height:75vh;border-radius:10px;display:block;margin:auto}
-.lb .nv{display:flex;justify-content:center;gap:12px;margin-top:12px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #2a2a2a;padding:8px 0;font-size:.9rem}
-.msg{color:var(--gold2);font-size:.85rem;min-height:1.2em}
-@media(max-width:700px){nav{display:none}}
+body{font-family:Cairo,sans-serif;background:var(--bg);color:var(--tx)}
+header{position:sticky;top:0;z-index:100;background:var(--dark);border-bottom:1px solid var(--bd)}
+.nav{max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px}
+.logo{font-weight:800;font-size:1.4rem;cursor:pointer;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.links{display:flex;gap:18px;align-items:center}
+.links a{color:#ddd;text-decoration:none;font-weight:600;font-size:.92rem}.links a:hover{color:var(--gold)}
+.btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;border:0;padding:8px 18px;border-radius:8px;font:700 .9rem Cairo,sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:none;border:1px solid var(--gold);color:var(--gold)}
+.btn.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111}
+.btn.sm{padding:5px 12px}
+.menu{display:none;background:none;border:0;color:var(--gold);font-size:1.6rem;cursor:pointer}
+.hero{background:linear-gradient(135deg,#000e,#2a2210cc),url(https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1600&q=60) center/cover;text-align:center;padding:110px 20px 90px}
+.hero h1{font-size:2.6rem;font-weight:800;margin-bottom:12px;color:var(--gold)}
+.hero p{color:#ddd;max-width:640px;margin:0 auto 28px}
+section{padding:70px 20px}.c{max-width:1200px;margin:auto}
+.st{text-align:center;font-size:2rem;font-weight:800;color:var(--gold)}
+.ss{text-align:center;color:var(--mu);margin:6px 0 40px}
+.dv{width:70px;height:4px;background:var(--gold);margin:12px auto 34px;border-radius:4px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:36px;line-height:2;max-width:850px;margin:auto;border-inline-start:5px solid var(--gold);color:#ccc}
+.alt{background:#111}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+.svc{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:28px 20px;text-align:center;transition:.25s}
+.svc:hover{transform:translateY(-6px);border-color:var(--gold)}.svc i{font-size:2.4rem;display:block;font-style:normal}.svc h3{color:var(--gold)}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:32px}
+.tab{background:var(--card);border:1.5px solid var(--bd);color:var(--tx);padding:8px 20px;border-radius:30px;cursor:pointer;font:700 .9rem Cairo,sans-serif}
+.tab.on,.tab:hover{background:var(--gold);border-color:var(--gold);color:#111}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:24px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;transition:.25s;cursor:pointer}
+.card:hover{transform:translateY(-6px);border-color:var(--gold)}
+.ci{height:200px;background:#222 center/cover;position:relative}
+.ci b{position:absolute;bottom:10px;inset-inline-end:10px;background:#000a;font-size:.75rem;padding:3px 10px;border-radius:20px;font-weight:400}
+.cb{padding:16px}.cb small{color:var(--gold);font-weight:700}.cb h3{margin:4px 0}
+.cb p{color:var(--mu);font-size:.88rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{grid-column:1/-1;text-align:center;color:var(--mu);padding:40px 0}
+.contact{max-width:700px;margin:auto;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:36px;text-align:center;color:var(--mu)}
+.contact p{margin-bottom:22px}
+.wa{display:inline-block;background:#25d366;color:#fff;text-decoration:none;padding:11px 26px;border-radius:10px;font-weight:700}
+footer{background:var(--dark);color:var(--mu);text-align:center;padding:22px;font-size:.9rem;border-top:1px solid var(--bd)}footer b{color:var(--gold)}
+.ov{display:none;position:fixed;inset:0;background:#000d;z-index:300;align-items:center;justify-content:center;padding:18px}.ov.open{display:flex}
+.mb{background:var(--card);border:1px solid var(--gold);border-radius:16px;width:100%;max-width:460px;padding:30px;position:relative;max-height:92vh;overflow:auto}
+.mb.w{max-width:880px}.mb h2{color:var(--gold);text-align:center;margin-bottom:18px}
+.x{position:absolute;top:12px;inset-inline-start:14px;background:none;border:0;font-size:1.4rem;color:var(--gold);cursor:pointer;z-index:2}
+.f{margin-bottom:12px}.f label{display:block;font-weight:700;font-size:.85rem;margin-bottom:5px;color:var(--gold)}
+.f input,.f textarea,.f select{width:100%;padding:10px 12px;border:1.5px solid #333;border-radius:9px;font:inherit;background:#0b0b0b;color:var(--tx)}
+.f textarea{min-height:80px;resize:vertical}.f input:focus,.f textarea:focus,.f select:focus{outline:0;border-color:var(--gold)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.at{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.at button{flex:1;background:#222;border:0;padding:10px;border-radius:9px;font:700 .9rem Cairo,sans-serif;cursor:pointer;color:var(--tx)}.at button.on{background:var(--gold);color:#111}
+.row{display:flex;align-items:center;gap:12px;background:#0b0b0b;border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+.row img{width:56px;height:56px;object-fit:cover;border-radius:8px}.row .g{flex:1}.row small{color:var(--mu)}
+.row button{border:0;background:none;cursor:pointer;font-size:1.1rem;padding:4px 8px}
+.pv{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pv div{position:relative}
+.pv img{width:70px;height:70px;object-fit:cover;border-radius:8px;border:1.5px solid var(--gold)}
+.pv button{position:absolute;top:-7px;inset-inline-start:-7px;background:#b33939;color:#fff;border:0;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:.75rem}
+.lb{max-width:820px;padding:0}
+.lm{height:380px;background:#222 center/cover;border-radius:16px 16px 0 0;position:relative}
+.ln{position:absolute;top:50%;transform:translateY(-50%);background:#0009;color:#fff;border:0;width:42px;height:42px;border-radius:50%;font-size:1.2rem;cursor:pointer}
+.ln.p{inset-inline-start:12px}.ln.n{inset-inline-end:12px}
+.lt{display:flex;gap:8px;padding:10px;overflow-x:auto;background:#0b0b0b}
+.lt img{width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent;opacity:.7}.lt img.on{border-color:var(--gold);opacity:1}
+.li{padding:22px}.li h2{color:var(--gold);text-align:start;margin-bottom:8px}.li p{color:var(--mu);line-height:1.9;margin-bottom:16px}
+.lb .x{background:#0009;border-radius:50%;width:36px;height:36px;font-size:1.1rem;color:#fff}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--gold);color:#111;padding:12px 26px;border-radius:30px;font-weight:700;z-index:500;opacity:0;transition:.3s;pointer-events:none}.toast.show{opacity:1}
+@media(max-width:760px){.links{display:none;position:absolute;top:100%;inset-inline:0;background:var(--dark);flex-direction:column;padding:18px}.links.open{display:flex}.menu{display:block}.hero h1{font-size:1.9rem}.lm{height:260px}.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header>
-  <a href="#home" class="logo g">ASA Design</a>
-  <nav>
-    <a href="#about" data-i="nAbout"></a><a href="#services" data-i="nServ"></a>
-    <a href="#products" data-i="nProd"></a><a href="#contact" data-i="nCont"></a>
+<header><div class="nav">
+  <div class="logo" onclick="location.href='#home'">🪵 <span id="logoName">ASA Design</span></div>
+  <nav class="links" id="links">
+    <a href="#home" data-i="nHome"></a><a href="#about" data-i="nAbout"></a><a href="#services" data-i="nServ"></a><a href="#products" data-i="nProd"></a><a href="#contact" data-i="nCont"></a>
   </nav>
   <div style="display:flex;gap:8px;align-items:center">
-    <div class="lang"><button class="btn o" id="bAr" onclick="setLang('ar')">عربي</button><button class="btn o" id="bEn" onclick="setLang('en')">English</button></div>
-    <button class="btn o" id="adminBtn" onclick="openAdmin()" data-i="admin"></button>
+    <button class="btn ghost sm" id="bAr" onclick="setLang('ar')">عربي</button><button class="btn ghost sm" id="bEn" onclick="setLang('en')">English</button>
+    <button class="btn ghost" id="authBtn" onclick="onAuth()"></button>
+    <button class="menu" onclick="$('links').classList.toggle('open')">☰</button>
   </div>
-</header>
+</div></header>
 
-<div class="hero" id="home">
-  <h1 class="g" data-i="heroT"></h1>
-  <p data-i="heroP"></p>
-  <a class="btn" href="#products" data-i="browse"></a>
-</div>
+<section class="hero" id="home"><h1 data-i="heroT"></h1><p data-i="heroP"></p><a href="#products" class="btn" data-i="browse"></a></section>
+<section id="about"><div class="c"><h2 class="st" data-i="nAbout"></h2><div class="dv"></div><div class="box" id="aboutText"></div></div></section>
+<section id="services" class="alt"><div class="c"><h2 class="st" data-i="nServ"></h2><p class="ss" data-i="servSub"></p><div class="sg" id="sg"></div></div></section>
+<section id="products"><div class="c"><h2 class="st" data-i="nProd"></h2><p class="ss" data-i="prodSub"></p><div class="tabs" id="tabs"></div><div class="grid" id="grid"></div></div></section>
+<section id="contact" class="alt"><div class="c"><h2 class="st" data-i="nCont"></h2><div class="dv"></div><div class="contact"><p data-i="contP"></p><a class="wa" id="cWa" target="_blank" rel="noopener" data-i="wa"></a></div></div></section>
+<footer><span data-i="rights"></span> © <b id="fName">ASA Design</b> — <span id="yr"></span></footer>
 
-<section id="about"><div class="bar"></div><h2 class="g" data-i="nAbout"></h2><br><p class="about" data-i="aboutP"></p></section>
-<section id="services"><div class="bar"></div><h2 class="g" data-i="nServ"></h2><p class="sub" data-i="servSub"></p><div class="grid" id="svGrid"></div></section>
-<section id="products"><div class="bar"></div><h2 class="g" data-i="nProd"></h2><p class="sub" data-i="prodSub"></p><div class="tabs" id="tabs"></div><div class="grid" id="works"></div></section>
-<section id="contact" style="text-align:center"><div class="bar"></div><h2 class="g" data-i="nCont"></h2><p class="sub" data-i="contP"></p><a class="btn" id="wa" target="_blank" rel="noopener" data-i="wa"></a></section>
-<footer>© ASA Design — <span data-i="rights"></span></footer>
+<div class="ov" id="lbM" onclick="if(event.target===this)cl('lbM')"><div class="mb lb">
+  <button class="x" onclick="cl('lbM')">✕</button>
+  <div class="lm" id="lm"><button class="ln p" id="lp" onclick="lbMove(-1)"></button><button class="ln n" id="ln" onclick="lbMove(1)"></button></div>
+  <div class="lt" id="lt"></div>
+  <div class="li"><h2 id="lTitle"></h2><p id="lDet"></p><a class="wa" id="lWa" target="_blank" rel="noopener" data-i="ask"></a></div>
+</div></div>
 
-<!-- Lightbox -->
-<div class="modal lb" id="lb" onclick="if(event.target===this)closeM('lb')"><div class="box"><button class="x" onclick="closeM('lb')">✕</button><img id="lbImg" alt=""><div class="nv"><button class="btn o" onclick="nav(-1)">‹</button><button class="btn o" onclick="nav(1)">›</button></div></div></div>
+<div class="ov" id="loginM" onclick="if(event.target===this)cl('loginM')"><div class="mb">
+  <button class="x" onclick="cl('loginM')">✕</button><h2 data-i="admin"></h2>
+  <div class="f"><label data-i="email"></label><input id="lu" type="email" autocomplete="username"></div>
+  <div class="f"><label data-i="pass"></label><input id="lp2" type="password" autocomplete="current-password"></div>
+  <button class="btn" style="width:100%" onclick="doLogin()" data-i="login"></button>
+</div></div>
 
-<!-- Login -->
-<div class="modal" id="login"><div class="box"><button class="x" onclick="closeM('login')">✕</button>
-  <h3 class="g" data-i="admin"></h3><br>
-  <label data-i="email"></label><input id="em" type="email" autocomplete="username">
-  <label data-i="pass"></label><input id="pw" type="password" autocomplete="current-password">
-  <button class="btn" onclick="doLogin()" data-i="login"></button><p class="msg" id="lmsg"></p></div></div>
-
-<!-- Admin panel -->
-<div class="modal" id="panel"><div class="box"><button class="x" onclick="closeM('panel')">✕</button>
-  <h3 class="g" data-i="panel"></h3><br>
-  <label data-i="tAr"></label><input id="tAr">
-  <label data-i="tEn"></label><input id="tEn" dir="ltr">
-  <label data-i="cat"></label><select id="cat"></select>
-  <label data-i="dAr"></label><textarea id="dAr" rows="2"></textarea>
-  <label data-i="dEn"></label><textarea id="dEn" rows="2" dir="ltr"></textarea>
-  <label data-i="imgs"></label><input id="imgs" type="file" accept="image/*" multiple>
-  <button class="btn" onclick="addWork()" data-i="add"></button> <button class="btn o" onclick="logout()" data-i="logout"></button>
-  <p class="msg" id="amsg"></p><div id="list"></div></div></div>
+<div class="ov" id="adM" onclick="if(event.target===this)cl('adM')"><div class="mb w">
+  <button class="x" onclick="cl('adM')">✕</button><h2 data-i="panel"></h2>
+  <div class="at"><button id="tWorks" onclick="aTab('Works')" data-i="tW"></button><button id="tAdd" onclick="aTab('Add')" data-i="tA"></button><button id="tSet" onclick="aTab('Set')" data-i="tS"></button></div>
+  <div id="pWorks"></div>
+  <div id="pAdd" style="display:none">
+    <input type="hidden" id="editId">
+    <div class="two"><div class="f"><label data-i="tAr"></label><input id="wTa"></div><div class="f"><label data-i="tEn"></label><input id="wTe" dir="ltr"></div></div>
+    <div class="f"><label data-i="cat"></label><select id="wCat"></select></div>
+    <div class="two"><div class="f"><label data-i="dAr"></label><textarea id="wDa"></textarea></div><div class="f"><label data-i="dEn"></label><textarea id="wDe" dir="ltr"></textarea></div></div>
+    <div class="f"><label data-i="imgs"></label><input type="file" id="wImg" accept="image/*" multiple onchange="pick(this)"><div class="pv" id="pv"></div></div>
+    <button class="btn" style="width:100%" id="saveBtn" onclick="saveWork()"></button>
+  </div>
+  <div id="pSet" style="display:none">
+    <div class="f"><label data-i="sName"></label><input id="sN"></div>
+    <div class="f"><label data-i="sWa"></label><input id="sW" dir="ltr" placeholder="2010xxxxxxxx"></div>
+    <div class="two"><div class="f"><label data-i="sAr"></label><textarea id="sAa"></textarea></div><div class="f"><label data-i="sEn"></label><textarea id="sAe" dir="ltr"></textarea></div></div>
+    <hr style="margin:14px 0;border:0;border-top:1px solid var(--bd)">
+    <div class="f"><label data-i="newPass"></label><input id="sP" type="password" autocomplete="new-password"></div>
+    <button class="btn" style="width:100%" onclick="saveSet()" data-i="save"></button>
+    <button class="btn ghost" style="width:100%;margin-top:10px" onclick="logout()" data-i="logout"></button>
+  </div>
+</div></div>
+<div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // ===== CONFIG: fill these in =====
-const SUPABASE_URL = "PUT_YOUR_SUPABASE_URL_HERE";
-const SUPABASE_KEY = "PUT_YOUR_SUPABASE_ANON_KEY_HERE";
-const WHATSAPP = "20XXXXXXXXXX"; // country code + number, digits only
+const SB_URL="https://zuneverjkbvijmaqeqhy.supabase.co", SB_KEY="sb_publishable_hSXYGlxVyjW2Fi3rx6kGEA_VQrY74sr";
 // =================================
+const CATS=[["bed","غرف نوم","Bedrooms","🛏️"],["dining","سفرة","Dining Rooms","🍽️"],["kitchen","مطابخ","Kitchens","🍳"],["doors","أبواب","Doors","🚪"],["cladding","تجاليد","Wall Cladding","🪵"],["bath","وحدات حمام","Bathroom Units","🚿"]];
+const T={
+ar:{nHome:"الرئيسية",nAbout:"من نحن",nServ:"خدماتنا",nProd:"أعمالنا",nCont:"تواصل معنا",admin:"دخول الأدمن",panelBtn:"⚙️ لوحة التحكم",heroT:"تصميم يليق ببيتك",
+heroP:"كتالوج أعمالنا من غرف النوم والسفرة والمطابخ والأبواب والتجاليد ووحدات الحمام — تصميم وتنفيذ بأيدي أمهر الحرفيين.",browse:"تصفح الأعمال",
+aboutP:"نحن ورشة متخصصة في تصميم وتصنيع الأثاث الخشبي بجودة عالية وخامات مختارة بعناية، وننفذ حسب طلب العميل مع الاهتمام بأدق التفاصيل والتسليم في الميعاد.",
+servSub:"كل اللي بيتعلق بالخشب والديكور تحت سقف واحد",prodSub:"اختار القسم وشوف شغلنا بالتفصيل",all:"الكل",
+contP:"عندك استفسار أو عايز تنفذ تصميم خاص؟ كلمنا على واتساب وهنرد عليك في أسرع وقت.",wa:"💬 راسلنا على واتساب",ask:"💬 استفسر عن هذا العمل",rights:"جميع الحقوق محفوظة",
+email:"البريد الإلكتروني",pass:"كلمة السر",login:"دخول",panel:"لوحة التحكم",tW:"الأعمال",tA:"إضافة عمل جديد",tS:"الإعدادات",
+tAr:"العنوان (عربي)",tEn:"العنوان (إنجليزي)",cat:"القسم *",dAr:"التفاصيل (عربي)",dEn:"التفاصيل (إنجليزي)",imgs:"الصور (تقدر تختار أكتر من صورة) *",
+add:"إضافة العمل",edit:"حفظ التعديلات",sName:"اسم الموقع",sWa:"رقم الواتساب (بكود الدولة، أرقام بس بدون +)",sAr:"نص \"من نحن\" (عربي)",sEn:"نص \"من نحن\" (إنجليزي)",
+newPass:"كلمة سر جديدة (سيبها فاضية لو مش عايز تغيرها)",save:"حفظ الإعدادات",logout:"تسجيل الخروج",
+empty:"لا توجد أعمال في هذا القسم حتى الآن.",noWorks:"مفيش أعمال لسه — ضيف أول عمل من تبويب \"إضافة عمل جديد\"",bad:"بيانات الدخول غير صحيحة",hi:"أهلاً بيك يا أدمن 👋",
+needT:"اكتب عنوان العمل الأول",needI:"اختار صورة واحدة على الأقل",saving:"جارٍ الحفظ...",saved:"تم الحفظ ✔️",deleted:"تم الحذف",sure:"متأكد إنك عايز تمسح العمل ده؟",bye:"تم تسجيل الخروج",wmsg:"مرحباً، أريد الاستفسار عن: ",wmsg0:"مرحباً، عندي استفسار عن أعمالكم",needDb:"اربط Supabase الأول (شوف أول الكود)"},
+en:{nHome:"Home",nAbout:"About",nServ:"Services",nProd:"Our Work",nCont:"Contact",admin:"Admin Login",panelBtn:"⚙️ Dashboard",heroT:"Design Worthy of Your Home",
+heroP:"A catalog of our bedrooms, dining rooms, kitchens, doors, wall cladding and bathroom units — designed and built by skilled craftsmen.",browse:"Browse Our Work",
+aboutP:"We are a workshop specialized in designing and manufacturing high-quality wooden furniture with carefully selected materials. Everything is made to order, with attention to the finest details and on-time delivery.",
+servSub:"Everything wood and décor under one roof",prodSub:"Pick a category and see our work in detail",all:"All",
+contP:"Have a question or want a custom design? Message us on WhatsApp and we will reply as soon as possible.",wa:"💬 Chat on WhatsApp",ask:"💬 Ask about this work",rights:"All rights reserved",
+email:"Email",pass:"Password",login:"Login",panel:"Dashboard",tW:"Works",tA:"Add New Work",tS:"Settings",
+tAr:"Title (Arabic)",tEn:"Title (English)",cat:"Category *",dAr:"Details (Arabic)",dEn:"Details (English)",imgs:"Images (select multiple) *",
+add:"Add Work",edit:"Save Changes",sName:"Site name",sWa:"WhatsApp number (with country code, digits only, no +)",sAr:"About text (Arabic)",sEn:"About text (English)",
+newPass:"New password (leave empty to keep it)",save:"Save Settings",logout:"Logout",
+empty:"No works in this category yet.",noWorks:"No works yet — add your first one from the “Add New Work” tab.",bad:"Invalid login details",hi:"Welcome back 👋",
+needT:"Enter a title first",needI:"Pick at least one image",saving:"Saving...",saved:"Saved ✔️",deleted:"Deleted",sure:"Delete this work?",bye:"Logged out",wmsg:"Hello, I’d like to ask about: ",wmsg0:"Hello, I have a question about your work",needDb:"Connect Supabase first (see top of the code)"}};
+const $=id=>document.getElementById(id),t=k=>T[L][k],cl=id=>$(id).classList.remove("open"),op=id=>$(id).classList.add("open");
+const esc=s=>(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let L=localStorage.getItem("lang")||"ar",cat="all",works=[],S={site_name:"ASA Design",whatsapp:"20XXXXXXXXXX",about_ar:"",about_en:""},sb=null,authed=false,imgs=[],lbW=null,lbI=0;
+try{sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+function toast(m){const e=$("toast");e.textContent=m;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2400)}
+const ti=(w)=>L==="ar"?w.title_ar||w.title_en:w.title_en||w.title_ar,de=(w)=>L==="ar"?w.details_ar:w.details_en;
+const cn=k=>{const c=CATS.find(x=>x[0]===k);return c?(L==="ar"?c[1]:c[2]):k};
+const ph=s=>"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#1a1608"/><text x="300" y="215" font-size="80" text-anchor="middle" fill="rgba(201,162,75,.4)">🪑</text></svg>');
+const waUrl=m=>"https://wa.me/"+(S.whatsapp||"").replace(/\D/g,"")+"?text="+encodeURIComponent(m);
 
-const CATS = [
-  ["bed","غرف نوم","Bedrooms","🛏️"],["dining","سفرة","Dining Rooms","🍽️"],["kitchen","مطابخ","Kitchens","🍳"],
-  ["doors","أبواب","Doors","🚪"],["cladding","تجاليد","Wall Cladding","🪵"],["bath","وحدات حمام","Bathroom Units","🚿"]
-];
-const T = {
-  ar:{nAbout:"من نحن",nServ:"خدماتنا",nProd:"أعمالنا",nCont:"تواصل معنا",admin:"دخول الأدمن",heroT:"تصميم يليق ببيتك",
-    heroP:"كتالوج أعمالنا من غرف النوم والسفرة والمطابخ والأبواب والتجاليد ووحدات الحمام — تصميم وتنفيذ بأيدي أمهر الحرفيين.",
-    browse:"تصفح الأعمال",aboutP:"نحن ورشة متخصصة في تصميم وتصنيع الأثاث الخشبي بجودة عالية وخامات مختارة بعناية، وننفذ حسب طلب العميل مع الاهتمام بأدق التفاصيل والتسليم في الميعاد.",
-    servSub:"كل اللي بيتعلق بالخشب والديكور تحت سقف واحد",prodSub:"اختار القسم وشوف شغلنا بالتفصيل",all:"الكل",
-    contP:"عندك استفسار أو عايز تنفذ تصميم خاص؟ كلمنا على واتساب.",wa:"💬 راسلنا على واتساب",rights:"جميع الحقوق محفوظة",
-    email:"البريد الإلكتروني",pass:"كلمة السر",login:"دخول",panel:"لوحة التحكم",tAr:"العنوان (عربي)",tEn:"العنوان (إنجليزي)",cat:"القسم",
-    dAr:"التفاصيل (عربي)",dEn:"التفاصيل (إنجليزي)",imgs:"الصور (اختار أكتر من صورة)",add:"إضافة العمل",logout:"خروج",del:"حذف",
-    empty:"لا توجد أعمال في هذا القسم بعد.",bad:"بيانات الدخول غير صحيحة",need:"اكتب العنوان واختار صورة على الأقل",saving:"جارٍ الحفظ...",done:"تمت الإضافة ✓",ask:"استفسر عن هذا العمل",sure:"متأكد من الحذف؟"},
-  en:{nAbout:"About",nServ:"Services",nProd:"Our Work",nCont:"Contact",admin:"Admin Login",heroT:"Design Worthy of Your Home",
-    heroP:"A catalog of our bedrooms, dining rooms, kitchens, doors, wall cladding and bathroom units — designed and built by skilled craftsmen.",
-    browse:"Browse Our Work",aboutP:"We are a workshop specialized in designing and manufacturing high-quality wooden furniture with carefully selected materials. Everything is made to order, with attention to the finest details and on-time delivery.",
-    servSub:"Everything wood and décor under one roof",prodSub:"Pick a category and see our work in detail",all:"All",
-    contP:"Have a question or want a custom design? Message us on WhatsApp.",wa:"💬 Chat on WhatsApp",rights:"All rights reserved",
-    email:"Email",pass:"Password",login:"Login",panel:"Dashboard",tAr:"Title (Arabic)",tEn:"Title (English)",cat:"Category",
-    dAr:"Details (Arabic)",dEn:"Details (English)",imgs:"Images (select multiple)",add:"Add Work",logout:"Logout",del:"Delete",
-    empty:"No works in this category yet.",bad:"Invalid login details",need:"Enter a title and pick at least one image",saving:"Saving...",done:"Added ✓",ask:"Ask about this work",sure:"Delete this work?"}
-};
-let L = localStorage.getItem("lang") || "ar", cur = "all", data = [], lbImgs = [], lbI = 0, sb = null;
-try { sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) {}
-const $ = id => document.getElementById(id), t = k => T[L][k];
-const lname = c => L === "ar" ? c[1] : c[2];
-const esc = s => (s || "").replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+function setLang(l){L=l;localStorage.setItem("lang",l);document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  $("bAr").classList.toggle("on",l==="ar");$("bEn").classList.toggle("on",l==="en");
+  $("lp").textContent=l==="ar"?"›":"‹";$("ln").textContent=l==="ar"?"‹":"›";
+  $("wCat").innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]} / ${c[2]}</option>`).join("");
+  $("sg").innerHTML=CATS.map(c=>`<div class="svc"><i>${c[3]}</i><h3>${l==="ar"?c[1]:c[2]}</h3></div>`).join("");
+  renderAll();if($("adM").classList.contains("open")){renderAdmin();setBtn()}}
+function renderAll(){
+  document.title=S.site_name;$("logoName").textContent=S.site_name;$("fName").textContent=S.site_name;$("yr").textContent=new Date().getFullYear();
+  $("aboutText").textContent=(L==="ar"?S.about_ar:S.about_en)||t("aboutP");
+  $("cWa").href=waUrl(t("wmsg0"));
+  $("authBtn").textContent=authed?t("panelBtn"):t("admin");
+  $("tabs").innerHTML=[["all",t("all")],...CATS.map(c=>[c[0],L==="ar"?c[1]:c[2]])].map(x=>`<button class="tab ${x[0]===cat?"on":""}" onclick="cat='${x[0]}';renderAll()">${x[1]}</button>`).join("");
+  const l=works.filter(w=>cat==="all"||w.category===cat);
+  $("grid").innerHTML=l.length?l.map(w=>`<div class="card" onclick="openLb(${w.id})"><div class="ci" style="background-image:url('${esc(w.images[0]||ph())}')"><b>📷 ${w.images.length||1}</b></div><div class="cb"><small>${cn(w.category)}</small><h3>${esc(ti(w))}</h3><p>${esc(de(w))}</p></div></div>`).join(""):`<div class="empty">${t("empty")}</div>`}
+async function load(){if(!sb)return;
+  const a=await sb.from("works").select("*").order("created_at",{ascending:false});works=a.data||[];
+  const s=await sb.from("settings").select("*").eq("id",1).maybeSingle();if(s.data)S=s.data;renderAll()}
 
-function setLang(l) {
-  L = l; localStorage.setItem("lang", l);
-  document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
-  document.title = "ASA Design";
-  document.querySelectorAll("[data-i]").forEach(e => e.textContent = t(e.dataset.i));
-  $("bAr").classList.toggle("on", l === "ar"); $("bEn").classList.toggle("on", l === "en");
-  $("wa").href = "https://wa.me/" + WHATSAPP;
-  $("svGrid").innerHTML = CATS.map(c => `<div class="card sv"><span>${c[3]}</span><h3>${lname(c)}</h3></div>`).join("");
-  $("cat").innerHTML = CATS.map(c => `<option value="${c[0]}">${c[1]} / ${c[2]}</option>`).join("");
-  $("tabs").innerHTML = [["all",t("all")], ...CATS.map(c => [c[0], lname(c)])]
-    .map(x => `<button class="btn ${cur === x[0] ? "" : "o"}" onclick="cur='${x[0]}';setLang(L)">${x[1]}</button>`).join("");
-  render(); if ($("panel").classList.contains("on")) renderList();
-}
-function render() {
-  const w = data.filter(x => cur === "all" || x.category === cur);
-  $("works").innerHTML = w.length ? w.map(x => {
-    const ti = L === "ar" ? x.title_ar || x.title_en : x.title_en || x.title_ar, de = L === "ar" ? x.details_ar : x.details_en;
-    return `<div class="card"><img src="${esc(x.images[0])}" alt="${esc(ti)}" loading="lazy" onclick="openLb(${x.id})"><div class="b"><h4>${esc(ti)}</h4><p>${esc(de)}</p></div></div>`;
-  }).join("") : `<p class="empty">${t("empty")}</p>`;
-}
-async function load() {
-  if (!sb) return render();
-  const r = await sb.from("works").select("*").order("created_at", {ascending: false});
-  data = r.data || []; render();
-}
-function openLb(id) { lbImgs = data.find(x => x.id === id).images; lbI = 0; $("lbImg").src = lbImgs[0]; $("lb").classList.add("on"); }
-function nav(d) { lbI = (lbI + d + lbImgs.length) % lbImgs.length; $("lbImg").src = lbImgs[lbI]; }
-function closeM(id) { $(id).classList.remove("on"); }
+/* Lightbox */
+const lbImgs=()=>lbW.images.length?lbW.images:[ph()];
+function openLb(id){lbW=works.find(w=>w.id===id);lbI=0;updLb();op("lbM")}
+function updLb(){const a=lbImgs();$("lm").style.backgroundImage=`url('${a[lbI]}')`;
+  $("lt").innerHTML=a.map((u,i)=>`<img src="${esc(u)}" class="${i===lbI?"on":""}" onclick="lbI=${i};updLb()">`).join("");
+  $("lTitle").textContent=ti(lbW);$("lDet").textContent=de(lbW)||"";$("lWa").href=waUrl(t("wmsg")+ti(lbW))}
+function lbMove(d){const n=lbImgs().length;lbI=(lbI+d+n)%n;updLb()}
 
-async function openAdmin() {
-  const s = sb && (await sb.auth.getSession()).data.session;
-  if (s) { $("panel").classList.add("on"); renderList(); } else $("login").classList.add("on");
-}
-async function doLogin() {
-  const r = await sb.auth.signInWithPassword({email: $("em").value.trim(), password: $("pw").value});
-  if (r.error) { $("lmsg").textContent = t("bad"); return; }
-  closeM("login"); $("pw").value = ""; openAdmin();
-}
-async function logout() { await sb.auth.signOut(); closeM("panel"); }
-function renderList() {
-  $("list").innerHTML = data.map(x => `<div class="row"><span>${esc(L === "ar" ? x.title_ar || x.title_en : x.title_en || x.title_ar)}</span><button class="btn o" onclick="delWork(${x.id})">${t("del")}</button></div>`).join("");
-}
-async function addWork() {
-  const files = [...$("imgs").files], ta = $("tAr").value.trim(), te = $("tEn").value.trim();
-  if (!(ta || te) || !files.length) { $("amsg").textContent = t("need"); return; }
-  $("amsg").textContent = t("saving"); const urls = [];
-  for (const f of files) {
-    const name = Date.now() + "-" + Math.random().toString(36).slice(2) + "-" + f.name.replace(/[^\w.]/g, "");
-    const up = await sb.storage.from("works").upload(name, f);
-    if (up.error) { $("amsg").textContent = up.error.message; return; }
-    urls.push(sb.storage.from("works").getPublicUrl(name).data.publicUrl);
-  }
-  const r = await sb.from("works").insert({title_ar: ta, title_en: te, category: $("cat").value, details_ar: $("dAr").value, details_en: $("dEn").value, images: urls});
-  if (r.error) { $("amsg").textContent = r.error.message; return; }
-  ["tAr", "tEn", "dAr", "dEn", "imgs"].forEach(i => $(i).value = "");
-  $("amsg").textContent = t("done"); await load(); renderList();
-}
-async function delWork(id) {
-  if (!confirm(t("sure"))) return;
-  await sb.from("works").delete().eq("id", id); await load(); renderList();
-}
-setLang(L); load();
+/* Auth */
+function onAuth(){if(!sb||SB_URL.startsWith("PUT"))return toast(t("needDb"));if(authed){op("adM");aTab("Works")}else{op("loginM");setTimeout(()=>$("lu").focus(),100)}}
+async function doLogin(){const r=await sb.auth.signInWithPassword({email:$("lu").value.trim(),password:$("lp2").value});
+  if(r.error)return toast(t("bad"));authed=true;cl("loginM");$("lp2").value="";toast(t("hi"));renderAll();op("adM");aTab("Works")}
+async function logout(){await sb.auth.signOut();authed=false;cl("adM");renderAll();toast(t("bye"))}
+
+/* Admin */
+function aTab(x){["Works","Add","Set"].forEach(k=>{$("p"+k).style.display=k===x?"block":"none";$("t"+k).classList.toggle("on",k===x)});
+  if(x==="Works")renderAdmin();if(x==="Add")setBtn();if(x==="Set"){$("sN").value=S.site_name||"";$("sW").value=S.whatsapp||"";$("sAa").value=S.about_ar||"";$("sAe").value=S.about_en||"";$("sP").value=""}}
+const setBtn=()=>$("saveBtn").textContent=t($("editId").value?"edit":"add");
+function renderAdmin(){$("pWorks").innerHTML=works.length?works.map(w=>`<div class="row"><img src="${esc(w.images[0]||ph())}"><div class="g"><h4>${esc(ti(w))}</h4><small>${cn(w.category)} · 📷 ${w.images.length}</small></div><button onclick="editWork(${w.id})">✏️</button><button onclick="delWork(${w.id})">🗑️</button></div>`).join(""):`<div class="empty">${t("noWorks")}</div>`}
+function pick(i){[...i.files].forEach(f=>imgs.push({url:URL.createObjectURL(f),file:f}));i.value="";prev()}
+function prev(){$("pv").innerHTML=imgs.map((m,i)=>`<div><img src="${esc(m.url)}"><button onclick="imgs.splice(${i},1);prev()">✕</button></div>`).join("")}
+function resetForm(){["editId","wTa","wTe","wDa","wDe"].forEach(i=>$(i).value="");imgs=[];prev();setBtn()}
+function editWork(id){const w=works.find(x=>x.id===id);aTab("Add");$("editId").value=w.id;$("wTa").value=w.title_ar||"";$("wTe").value=w.title_en||"";$("wCat").value=w.category;$("wDa").value=w.details_ar||"";$("wDe").value=w.details_en||"";imgs=w.images.map(u=>({url:u,file:null}));prev();setBtn()}
+async function saveWork(){const ta=$("wTa").value.trim(),te=$("wTe").value.trim(),id=$("editId").value;
+  if(!(ta||te))return toast(t("needT"));if(!imgs.length)return toast(t("needI"));
+  $("saveBtn").disabled=true;toast(t("saving"));
+  try{const urls=[];
+    for(const m of imgs){if(!m.file){urls.push(m.url);continue}
+      const n=Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+m.file.name.replace(/[^\w.]/g,"");
+      const u=await sb.storage.from("works").upload(n,m.file);if(u.error)throw u.error;
+      urls.push(sb.storage.from("works").getPublicUrl(n).data.publicUrl)}
+    const row={title_ar:ta,title_en:te,category:$("wCat").value,details_ar:$("wDa").value.trim(),details_en:$("wDe").value.trim(),images:urls};
+    const r=id?await sb.from("works").update(row).eq("id",id):await sb.from("works").insert(row);
+    if(r.error)throw r.error;
+    toast(t("saved"));resetForm();await load();aTab("Works")}
+  catch(e){toast("⚠️ "+e.message)}
+  $("saveBtn").disabled=false}
+async function delWork(id){if(!confirm(t("sure")))return;const w=works.find(x=>x.id===id);
+  await sb.storage.from("works").remove(w.images.map(u=>decodeURIComponent(u.split("/works/").pop())));
+  const r=await sb.from("works").delete().eq("id",id);if(r.error)return toast("⚠️ "+r.error.message);
+  await load();renderAdmin();toast(t("deleted"))}
+async function saveSet(){const n=$("sN").value.trim();if(!n)return;
+  const row={id:1,site_name:n,whatsapp:$("sW").value.trim(),about_ar:$("sAa").value.trim(),about_en:$("sAe").value.trim()};
+  const r=await sb.from("settings").upsert(row);if(r.error)return toast("⚠️ "+r.error.message);
+  const p=$("sP").value;if(p){const u=await sb.auth.updateUser({password:p});if(u.error)return toast("⚠️ "+u.error.message)}
+  S=row;$("sP").value="";renderAll();toast(t("saved"))}
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")["loginM","adM","lbM"].forEach(cl);
+  if($("lbM").classList.contains("open")){if(e.key==="ArrowLeft")lbMove(L==="ar"?1:-1);if(e.key==="ArrowRight")lbMove(L==="ar"?-1:1)}
+  if(e.key==="Enter"&&$("loginM").classList.contains("open"))doLogin()});
+(async()=>{setLang(L);if(!sb)return;try{authed=!!(await sb.auth.getSession()).data.session}catch(e){}renderAll();load()})();
 </script>
 </body>
 </html>
